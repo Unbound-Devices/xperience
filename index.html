@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unbound Xperience</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="desktop">
+  <h1>This is a virtual tour of an Unbound Devices Laptop. It it currently in Beta and the real desktop may look differently</h1>
+  </main>
+ <nav class="dock" aria-label="Desktop panel">
+  <button class="menu-button" id="menuButton"
+          type="button" aria-label="Open menu"
+          aria-expanded="false" aria-controls="startMenu">
+    <img src="mint.jpg" alt="">
+  </button>
+
+    <div class="dock-apps" aria-label="Applications">
+  <a class="app-icon" href="firefox.html" aria-label="Firefox" title="Firefox">
+    <img src="firefox.svg" alt="">
+  </a>
+  <a class="app-icon" href="libreoffice.html" aria-label="libreoffice" title="LibreOffice">
+    <img src="libreoffice.svg" alt="">
+  </a>
+  <a class="app-icon" href="kontact.html" aria-label="contacts" title="Contacts">
+    <img src="kontact.svg" alt="">
+  </a>
+  <a class="app-icon" href="nemo.html" aria-label="nemo" title="Files">
+    <img src="nemo.svg" alt="">
+  </a>
+  <a class="app-icon" href="konsole.html" aria-label="konsole" title="Konsole">
+    <img src="terminal.svg" alt="">
+  </a>
+  <a class="app-icon" href="software.html" aria-label="software" title="Software Centre">
+    <img src="software.svg" alt="">
+  </a>
+  <a class="app-icon" href="kcalc.html" aria-label="calculator" title="Calculator">
+    <img src="calculator.svg" alt="">
+  </a>
+</div>
+<div class="system-tray" aria-label="System status">
+      <span class="tray-item" title="Network" aria-label="Network">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 9a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M10 16a4 4 0 0 1 4 0"/>
+          <circle cx="12" cy="19" r="1" class="solid-dot"/>
+        </svg>
+      </span>
+
+      <span class="tray-item" title="Sound" aria-label="Sound">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 10v4h4l5 4V6l-5 4zM16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/>
+        </svg>
+      </span>
+
+      <span class="tray-item" title="Battery" aria-label="Battery">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="7" width="17" height="10" rx="2"/>
+          <path d="M21 10v4M6 10h10v4H6z"/>
+        </svg>
+      </span>
+
+      <time id="clock" aria-label="Current time"></time>
+    </div>
+  </nav>
+
+  <section class="start-menu" id="startMenu" aria-label="Applications menu" hidden>
+  <div class="menu-sidebar">
+    <div class="user-name">Desktop</div>
+    <button type="button">📁　Downloads</button>
+    <button type="button">📁　Documents</button>
+    <button type="button">🖥️　System Settings</button>
+    <button type="button">📊　System Monitor</button>
+  </div>
+
+  <div class="menu-main">
+    <div class="menu-categories">
+      <button type="button" class="category active">▦　All Applications</button>
+      <button type="button" class="category">Accessories</button>
+      <button type="button" class="category">Games</button>
+      <button type="button" class="category">Graphics</button>
+      <button type="button" class="category">Internet</button>
+      <button type="button" class="category">Office</button>
+      <button type="button" class="category">Sound &amp; Video</button>
+      <button type="button" class="category">Preferences</button>
+      <button type="button" class="category">Favorites</button>
+      <button type="button" class="category">Recent Files</button>
+    </div>
+
+    <div class="menu-apps">
+      <button type="button">🔵　Accessibility</button>
+      <button type="button">👤　Account details</button>
+      <button type="button">⚙️　Actions</button>
+      <button type="button">🟣　Advanced Network Configuration</button>
+      <button type="button">🖥️　Applets</button>
+      <button type="button">🖼️　Backgrounds</button>
+      <button type="button">💾　Backup Tool</button>
+      <button type="button">🎮　Balatro</button>
+      <button type="button">🔵　Bluetooth Manager</button>
+    </div>
+
+    <label class="menu-search">
+      <span class="visually-hidden">Search applications</span>
+      <input id="menuSearch" type="search" placeholder="Search applications…">
+      <span aria-hidden="true">⌕</span>
+    </label>
+  </div>
+</section>
+</body>
+</html>

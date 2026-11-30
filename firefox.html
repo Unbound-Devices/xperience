@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Firefox — Homepage</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f5f6ff;
+      background: radial-gradient(ellipse at 50% 40%, #34265e, #17142d 70%);
+      font: 15px Arial, sans-serif;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 28px;
+    }
+
+    header img { width: 32px; height: 32px; object-fit: contain; }
+
+    main {
+      width: min(680px, calc(100% - 32px));
+      margin: 13vh auto 0;
+      text-align: center;
+    }
+
+    h1 { margin-bottom: 26px; font-size: 30px; }
+
+    .search {
+      display: flex;
+      gap: 10px;
+      padding: 8px 12px;
+      background: white;
+      border-radius: 10px;
+    }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px;
+      border: 0;
+      outline: 0;
+      font-size: 16px;
+    }
+
+    .search button {
+      padding: 8px 15px;
+      color: white;
+      background: #6250d8;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .shortcuts {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 32px;
+    }
+
+    .shortcuts a {
+      width: 105px;
+      padding: 16px 8px;
+      color: inherit;
+      text-decoration: none;
+      background: rgba(255,255,255,.1);
+      border-radius: 10px;
+    }
+
+    .shortcuts a:hover { background: rgba(255,255,255,.18); }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="firefox.svg" alt="">
+    <strong>Firefox</strong>
+  </header>
+
+  <main>
+    <h1>Firefox</h1>
+
+    <form class="search" action="https://www.duckduckgo.com/search" method="get">
+      <input type="search" name="q" placeholder="Search the web" aria-label="Search the web">
+      <button type="submit">Search</button>
+    </form>
+
+    <nav class="shortcuts" aria-label="Shortcuts">
+      <a href="https://www.wikipedia.org/">🌐<br>Wikipedia</a>
+      <a href="https://www.youtube.com/">▶<br>YouTube</a>
+      <a href="https://www.mozilla.org/">🦊<br>Mozilla</a>
+       <a href="https:unbounddevices.ca/">📱<br>Unbound Devices</a>
+    </nav>
+  </main>
+</body>
+</html>

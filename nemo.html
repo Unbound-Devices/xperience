@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nemo</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      color: #eeeaf4;
+      background: #211d29;
+      font: 14px Arial, sans-serif;
+    }
+
+    .window {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #51475c;
+    }
+
+    .titlebar {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      background: #302939;
+      border-bottom: 1px solid #51475c;
+    }
+
+    .titlebar img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+
+    .titlebar strong { flex: 1; }
+
+    .window-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .window-buttons span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #d979a6;
+    }
+
+    .toolbar {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: #28232f;
+      border-bottom: 1px solid #51475c;
+    }
+
+    .toolbar button {
+      padding: 7px 10px;
+      color: #f1eaf5;
+      background: #3a3243;
+      border: 1px solid #584965;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .location {
+      flex: 1;
+      min-width: 80px;
+      padding: 8px 12px;
+      color: #eeeaf4;
+      background: #211d29;
+      border: 1px solid #584965;
+      border-radius: 6px;
+    }
+
+    .layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 190px 1fr;
+    }
+
+    aside {
+      overflow-y: auto;
+      padding: 12px 8px;
+      background: #292430;
+      border-right: 1px solid #51475c;
+    }
+
+    .side-heading {
+      margin: 8px 10px;
+      color: #bd9ecf;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .place {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px;
+      color: inherit;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .place:hover,
+    .place.active {
+      background: #44364f;
+    }
+
+    .place img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+
+    main {
+      min-width: 0;
+      overflow-y: auto;
+      padding: 18px;
+      background: #211d29;
+    }
+
+    .folder-title {
+      margin: 0 0 18px;
+      font-size: 19px;
+      font-weight: 500;
+    }
+
+    .files {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 12px;
+    }
+
+    .file {
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 10px;
+      color: #eeeaf4;
+      text-align: center;
+      background: #2b2533;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .file:hover {
+      background: #392d43;
+      border-color: #a46bb5;
+    }
+
+    .file img {
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+
+    .statusbar {
+      padding: 8px 14px;
+      color: #c5b9ce;
+      background: #302939;
+      border-top: 1px solid #51475c;
+      font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .layout { grid-template-columns: 130px 1fr; }
+      .toolbar button { padding: 7px; }
+      .files { grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <header class="titlebar">
+      <img src="icons/folder.svg" alt="">
+      <strong>Files</strong>
+      <div class="window-buttons" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <button type="button" onclick="history.back()" aria-label="Back">←</button>
+      <button type="button" onclick="history.forward()" aria-label="Forward">→</button>
+      <button type="button" onclick="showFolder('Home')" aria-label="Home">⌂</button>
+      <input class="location" id="location" value="Home" aria-label="Current location" readonly>
+      <button type="button" id="searchButton">⌕</button>
+    </div>
+
+    <div class="layout">
+      <aside>
+        <div class="side-heading">Places</div>
+        <button class="place active" data-folder="Home"><img src="icons/home.svg" alt="">Home</button>
+        <button class="place" data-folder="Desktop"><img src="icons/desktop.svg" alt="">Desktop</button>
+        <button class="place" data-folder="Documents"><img src="icons/documents.svg" alt="">Documents</button>
+        <button class="place" data-folder="Downloads"><img src="icons/download.svg" alt="">Downloads</button>
+        <button class="place" data-folder="Music"><img src="icons/music.svg" alt="">Music</button>
+        <button class="place" data-folder="Pictures"><img src="icons/pictures.svg" alt="">Pictures</button>
+        <button class="place" data-folder="Videos"><img src="icons/videos.svg" alt="">Videos</button>
+
+        <div class="side-heading">Devices</div>
+        <button class="place" data-folder="File System"><img src="icons/filesystem.svg" alt="">File System</button>
+        <button class="place" data-folder="Trash"><img src="icons/trash.svg" alt="">Trash</button>
+      </aside>
+
+      <main>
+        <h1 class="folder-title" id="folderTitle">Home</h1>
+        <div class="files" id="files">
+          <button class="file" data-name="Desktop">
+            <img src="icons/desktop.svg" alt=""><span>Desktop</span>
+          </button>
+          <button class="file" data-name="Documents">
+            <img src="icons/documents.svg" alt=""><span>Documents</span>
+          </button>
+          <button class="file" data-name="Downloads">
+            <img src="icons/download.svg" alt=""><span>Downloads</span>
+          </button>
+          <button class="file" data-name="Music">
+            <img src="icons/music.svg" alt=""><span>Music</span>
+          </button>
+          <button class="file" data-name="Pictures">
+            <img src="icons/pictures.svg" alt=""><span>Pictures</span>
+          </button>
+          <button class="file" data-name="Videos">
+            <img src="icons/videos.svg" alt=""><span>Videos</span>
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <footer class="statusbar" id="status">6 items</footer>
+  </div>
+
+  <script>
+    const title = document.getElementById("folderTitle");
+    const locationField = document.getElementById("location");
+    const places = document.querySelectorAll(".place");
+    const fileItems = document.querySelectorAll(".file");
+
+    function showFolder(name) {
+      title.textContent = name;
+      locationField.value = name;
+      places.forEach(place =>
+        place.classList.toggle("active", place.dataset.folder === name)
+      );
+      document.getElementById("status").textContent =
+        name === "Home" ? "6 items" : "This is a mock folder";
+    }
+
+    places.forEach(place => {
+      place.addEventListener("click", () => showFolder(place.dataset.folder));
+    });
+
+    fileItems.forEach(file => {
+      file.addEventListener("click", () => showFolder(file.dataset.name));
+    });
+
+    document.getElementById("searchButton").addEventListener("click", () => {
+      const query = prompt("Search this mock folder:");
+      if (query === null) return;
+
+      let visible = 0;
+      fileItems.forEach(file => {
+        const matches = file.dataset.name.toLowerCase().includes(query.toLowerCase());
+        file.hidden = !matches;
+        if (matches) visible++;
+      });
+      document.getElementById("status").textContent = `${visible} matching items`;
+    });
+  </script>
+</body>
+</html>

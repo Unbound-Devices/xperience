@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Software Manager</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #f3edf7;
+      background: #211d29;
+      font: 14px Arial, sans-serif;
+    }
+
+    .window {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 22px;
+      background: #302939;
+      border-bottom: 1px solid #51475c;
+    }
+
+    header img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    header strong { font-size: 17px; }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 190px 1fr;
+      min-height: 0;
+    }
+
+    aside {
+      padding: 18px 10px;
+      background: #292430;
+      border-right: 1px solid #51475c;
+    }
+
+    aside h2 {
+      margin: 0 10px 12px;
+      color: #c8afd5;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .category {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      color: inherit;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .category:hover,
+    .category.active {
+      background: #44364f;
+    }
+
+    main {
+      min-width: 0;
+      padding: 24px;
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .topline h1 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    #search {
+      width: min(320px, 50%);
+      padding: 11px 14px;
+      color: white;
+      background: #302939;
+      border: 1px solid #675672;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    #search:focus { border-color: #d58bd0; }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 15px;
+    }
+
+    .app-card {
+      min-height: 155px;
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      align-content: start;
+      gap: 12px;
+      padding: 16px;
+      background: #2b2533;
+      border: 1px solid #45394e;
+      border-radius: 10px;
+    }
+
+    .app-card[hidden] { display: none; }
+
+    .app-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(145deg, #c67ac4, #7152a2);
+      border-radius: 12px;
+      font-size: 21px;
+      font-weight: bold;
+    }
+
+    .app-card h3 {
+      margin: 2px 0 6px;
+      font-size: 16px;
+    }
+
+    .app-card p {
+      margin: 0;
+      color: #bcb1c5;
+      line-height: 1.4;
+      font-size: 12px;
+    }
+
+    .app-card button {
+      grid-column: 2;
+      justify-self: start;
+      margin-top: 12px;
+      padding: 7px 13px;
+      color: white;
+      background: #8e60a5;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .app-card button:hover { background: #a876bb; }
+
+    .note {
+      margin-top: 20px;
+      color: #aaa0b4;
+      font-size: 12px;
+    }
+
+    @media (max-width: 650px) {
+      .layout { grid-template-columns: 125px 1fr; }
+      main { padding: 16px 12px; }
+      .topline { align-items: stretch; flex-direction: column; }
+      #search { width: 100%; }
+      .app-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="window">
+    <header>
+      <img src="software.svg" alt="">
+      <strong>Software Manager</strong>
+    </header>
+
+    <div class="layout">
+      <aside aria-label="Application categories">
+        <h2>Categories</h2>
+        <button class="category active" data-category="All">▦　All</button>
+        <button class="category" data-category="Accessories">▦　Accessories</button>
+        <button class="category" data-category="Games">▦　Games</button>
+        <button class="category" data-category="Graphics">▦　Graphics</button>
+        <button class="category" data-category="Internet">▦　Internet</button>
+        <button class="category" data-category="Office">▦　Office</button>
+        <button class="category" data-category="Programming">▦　Programming</button>
+        <button class="category" data-category="Sound & Video">▦　Sound &amp; Video</button>
+      </aside>
+
+      <main>
+        <div class="topline">
+          <h1 id="heading">All Applications</h1>
+          <input id="search" type="search" placeholder="Search applications…" aria-label="Search applications">
+        </div>
+
+        <section class="app-grid" id="appGrid">
+          <article class="app-card" data-category="Internet" data-name="Firefox">
+            <div class="app-icon">F</div>
+            <div><h3>Firefox</h3><p>Browse the web</p></div>
+            <button type="button">Install</button>
+          </article>
+
+          <article class="app-card" data-category="Office" data-name="LibreOffice">
+            <div class="app-icon">L</div>
+            <div><h3>LibreOffice</h3><p>Documents, spreadsheets and presentations</p></div>
+            <button type="button">Install</button>
+          </article>
+
+          <article class="app-card" data-category="Accessories" data-name="Files">
+            <div class="app-icon">▣</div>
+            <div><h3>Files</h3><p>Browse folders and files</p></div>
+            <button type="button">Install</button>
+          </article>
+
+          <article class="app-card" data-category="Accessories" data-name="Konsole">
+            <div class="app-icon">&gt;_</div>
+            <div><h3>Konsole</h3><p>Terminal emulator</p></div>
+            <button type="button">Install</button>
+          </article>
+
+          <article class="app-card" data-category="Graphics" data-name="Krita">
+            <div class="app-icon">K</div>
+            <div><h3>Krita</h3><p>Digital painting and illustration</p></div>
+            <button type="button">Install</button>
+          </article>
+
+          <article class="app-card" data-category="Games" data-name="Games">
+            <div class="app-icon">★</div>
+            <div><h3>Games</h3><p>Explore games</p></div>
+            <button type="button">Install</button>
+          </article>
+        </section>
+
+        <p class="note">Mock Software Manager — buttons do not install real software.</p>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const categoryButtons = document.querySelectorAll(".category");
+    const cards = document.querySelectorAll(".app-card");
+    const search = document.getElementById("search");
+    const heading = document.getElementById("heading");
+
+    let selectedCategory = "All";
+
+    function filterApps() {
+      const query = search.value.trim().toLowerCase();
+
+      cards.forEach(card => {
+        const matchesCategory =
+          selectedCategory === "All" ||
+          card.dataset.category === selectedCategory;
+        const matchesSearch =
+          card.dataset.name.toLowerCase().includes(query);
+
+        card.hidden = !(matchesCategory && matchesSearch);
+      });
+    }
+
+    categoryButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        categoryButtons.forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+        selectedCategory = button.dataset.category;
+        heading.textContent =
+          selectedCategory === "All" ? "All Applications" : selectedCategory;
+        filterApps();
+      });
+    });
+
+    search.addEventListener("input", filterApps);
+
+    document.querySelectorAll(".app-card button").forEach(button => {
+      button.addEventListener("click", () => {
+        button.textContent =
+          button.textContent === "Install" ? "Installed" : "Install";
+      });
+    });
+  </script>
+</body>
+</html>

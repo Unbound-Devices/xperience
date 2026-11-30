@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KCalc</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 20px;
+      color: #f4edf7;
+      background: #211d29;
+      font: 14px Arial, sans-serif;
+    }
+
+    .calculator {
+      width: min(390px, 100%);
+      padding: 14px;
+      background: #302939;
+      border: 1px solid #594766;
+      border-radius: 12px;
+      box-shadow: 0 18px 48px #0008;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .titlebar img {
+      width: 25px;
+      height: 25px;
+      object-fit: contain;
+    }
+
+    .titlebar strong { flex: 1; }
+
+    .display {
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      overflow: hidden;
+      background: #17151c;
+      border: 1px solid #574666;
+      border-radius: 7px;
+      font-family: "DejaVu Sans Mono", Consolas, monospace;
+    }
+
+    #expression {
+      min-height: 18px;
+      color: #b9a9c4;
+      font-size: 12px;
+    }
+
+    #result {
+      max-width: 100%;
+      overflow: hidden;
+      font-size: 30px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .keys button {
+      min-height: 48px;
+      color: #f4edf7;
+      background: #44394d;
+      border: 1px solid #5b4a66;
+      border-radius: 7px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .keys button:hover { background: #594765; }
+    .keys .function { color: #e6b8ed; background: #392e42; }
+    .keys .operator { background: #58406a; }
+    .keys .equals { background: #8e60a5; }
+    .keys .wide { grid-column: span 2; }
+
+    .hint {
+      margin: 10px 2px 0;
+      color: #ad9fb7;
+      font-size: 11px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="calculator" aria-label="Mock KCalc calculator">
+    <header class="titlebar">
+      <img src="calculator.svg" alt="">
+      <strong>KCalc</strong>
+      <span aria-hidden="true">— □ ×</span>
+    </header>
+
+    <section class="display" aria-live="polite">
+      <div id="expression"></div>
+      <div id="result">0</div>
+    </section>
+
+    <section class="keys" aria-label="Calculator buttons">
+      <button class="function" data-action="clear">AC</button>
+      <button class="function" data-action="backspace">⌫</button>
+      <button class="function" data-action="percent">%</button>
+      <button class="operator" data-operator="÷">÷</button>
+      <button class="function" data-action="sqrt">√</button>
+
+      <button data-value="7">7</button>
+      <button data-value="8">8</button>
+      <button data-value="9">9</button>
+      <button class="operator" data-operator="×">×</button>
+      <button class="function" data-action="square">x²</button>
+
+      <button data-value="4">4</button>
+      <button data-value="5">5</button>
+      <button data-value="6">6</button>
+      <button class="operator" data-operator="−">−</button>
+      <button class="function" data-action="sin">sin</button>
+
+      <button data-value="1">1</button>
+      <button data-value="2">2</button>
+      <button data-value="3">3</button>
+      <button class="operator" data-operator="+">+</button>
+      <button class="function" data-action="cos">cos</button>
+
+      <button class="function" data-action="sign">±</button>
+      <button data-value="0">0</button>
+      <button data-value=".">.</button>
+      <button class="equals wide" data-action="equals">=</button>
+      <button class="function" data-action="tan">tan</button>
+    </section>
+
+    <p class="hint">Keyboard supported · Trigonometry uses degrees</p>
+  </main>
+
+  <script>
+    const result = document.getElementById("result");
+    const expression = document.getElementById("expression");
+
+    let current = "0";
+    let stored = null;
+    let operator = null;
+    let replaceCurrent = false;
+
+    function show() {
+      result.textContent = current;
+    }
+
+    function enterDigit(digit) {
+      if (replaceCurrent) {
+        current = digit === "." ? "0." : digit;
+        replaceCurrent = false;
+      } else if (digit === ".") {
+        if (!current.includes(".")) current += ".";
+      } else {
+        current = current === "0" ? digit : current + digit;
+      }
+      show();
+    }
+
+    function calculate(a, b, op) {
+      if (op === "+") return a + b;
+      if (op === "−") return a - b;
+      if (op === "×") return a * b;
+      if (op === "÷") return b === 0 ? NaN : a / b;
+      return b;
+    }
+
+    function format(value) {
+      if (!Number.isFinite(value)) return "Error";
+      return String(Number(value.toPrecision(12)));
+    }
+
+    function chooseOperator(nextOperator) {
+      const value = Number(current);
+      if (operator && !replaceCurrent) {
+        current = format(calculate(stored, value, operator));
+        show();
+      }
+      stored = Number(current);
+      operator = nextOperator;
+      expression.textContent = `${current} ${operator}`;
+      replaceCurrent = true;
+    }
+
+    function equals() {
+      if (!operator || stored === null) return;
+      current = format(calculate(stored, Number(current), operator));
+      expression.textContent = "";
+      stored = null;
+      operator = null;
+      replaceCurrent = true;
+      show();
+    }
+
+    function scientific(action) {
+      const value = Number(current);
+      let answer;
+
+      if (action === "sqrt") answer = value < 0 ? NaN : Math.sqrt(value);
+      if (action === "square") answer = value * value;
+      if (action === "sin") answer = Math.sin(value * Math.PI / 180);
+      if (action === "cos") answer = Math.cos(value * Math.PI / 180);
+      if (action === "tan") answer = Math.tan(value * Math.PI / 180);
+      if (action === "percent") answer = value / 100;
+
+      expression.textContent = `${action}(${current})`;
+      current = format(answer);
+      replaceCurrent = true;
+      show();
+    }
+
+    document.querySelector(".keys").addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      if (button.dataset.value !== undefined) {
+        enterDigit(button.dataset.value);
+        return;
+      }
+
+      if (button.dataset.operator) {
+        chooseOperator(button.dataset.operator);
+        return;
+      }
+
+      const action = button.dataset.action;
+
+      if (action === "clear") {
+        current = "0";
+        stored = null;
+        operator = null;
+        replaceCurrent = false;
+        expression.textContent = "";
+        show();
+      } else if (action === "backspace") {
+        current = current.length > 1 ? current.slice(0, -1) : "0";
+        show();
+      } else if (action === "sign") {
+        current = format(-Number(current));
+        show();
+      } else if (action === "equals") {
+        equals();
+      } else {
+        scientific(action);
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (/^[0-9.]$/.test(event.key)) enterDigit(event.key);
+      else if (event.key === "+") chooseOperator("+");
+      else if (event.key === "-") chooseOperator("−");
+      else if (event.key === "*") chooseOperator("×");
+      else if (event.key === "/") {
+        event.preventDefault();
+        chooseOperator("÷");
+      } else if (event.key === "Enter" || event.key === "=") equals();
+      else if (event.key === "Backspace") {
+        current = current.length > 1 ? current.slice(0, -1) : "0";
+        show();
+      } else if (event.key === "Escape") {
+        current = "0";
+        stored = null;
+        operator = null;
+        expression.textContent = "";
+        show();
+      }
+    });
+  </script>
+</body>
+</html>

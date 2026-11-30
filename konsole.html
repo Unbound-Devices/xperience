@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Konsole</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 5vh 4vw;
+      color: #f2eaf5;
+      background: #211d29;
+      font: 14px Arial, sans-serif;
+    }
+
+    .window {
+      width: min(1100px, 100%);
+      height: 90vh;
+      display: flex;
+      flex-direction: column;
+      margin: auto;
+      overflow: hidden;
+      background: #17151c;
+      border: 1px solid #594766;
+      border-radius: 10px;
+      box-shadow: 0 16px 50px #0008;
+    }
+
+    .titlebar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 14px;
+      background: #302939;
+      border-bottom: 1px solid #51475c;
+    }
+
+    .titlebar img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+    }
+
+    .titlebar strong { flex: 1; }
+
+    .window-buttons { display: flex; gap: 8px; }
+    .window-buttons span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #d979a6;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 7px 10px 0;
+      background: #292430;
+    }
+
+    .tab {
+      padding: 9px 14px;
+      color: #cfc4d7;
+      background: #211d29;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .tab.active {
+      color: #fff;
+      background: #17151c;
+    }
+
+    .terminal {
+      flex: 1;
+      overflow: auto;
+      padding: 18px;
+      color: #e5dce9;
+      background: #17151c;
+      font: 14px/1.55 "DejaVu Sans Mono", Consolas, monospace;
+    }
+
+    #output { white-space: pre-wrap; }
+
+    .prompt-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .prompt {
+      color: #c792ea;
+      white-space: nowrap;
+    }
+
+    #command {
+      flex: 1;
+      min-width: 0;
+      color: #fff;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      font: inherit;
+    }
+
+    .help { color: #a6e3a1; }
+    .dim { color: #aaa0b4; }
+
+    @media (max-width: 600px) {
+      body { padding: 0; }
+      .window { height: 100vh; border-radius: 0; }
+      .terminal { padding: 12px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="window" aria-label="Konsole terminal">
+    <header class="titlebar">
+      <img src="terminal.svg" alt="">
+      <strong>Konsole</strong>
+      <div class="window-buttons" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <div class="tab active">● user@unbound-demo: ~</div>
+      <div class="tab">+</div>
+    </div>
+
+    <main class="terminal" id="terminal">
+      <div id="output"><span class="dim">Konsole — type <span class="help">help</span> to see demo commands.</span>
+Welcome to your Unbound desktop.
+
+</div>
+      <form class="prompt-line" id="commandForm">
+        <span class="prompt">user@unbound-demo:~$</span>
+        <input id="command" type="text" autocomplete="off" autofocus
+               aria-label="Enter a demo command">
+      </form>
+    </main>
+  </section>
+
+  <script>
+    const form = document.getElementById("commandForm");
+    const input = document.getElementById("command");
+    const output = document.getElementById("output");
+    const terminal = document.getElementById("terminal");
+
+    const demoCommands = {
+      help: "Demo commands: help, clear, date, whoami, pwd, ls, neofetch",
+      whoami: "user",
+      pwd: "/home/user",
+      ls: "Desktop  Documents  Downloads  Music  Pictures  Videos",
+      neofetch:
+        "user@unbound-devices\n" +
+        "------------------\n" +
+        "OS: Linux Mint (Mock)\n" +
+        "Shell: Demo shell\n" +
+        "Theme: Candy icons",
+      date: () => new Date().toString()
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const command = input.value.trim();
+      if (!command) return;
+
+      if (command === "clear") {
+        output.textContent = "";
+        input.value = "";
+        return;
+      }
+
+      const result = demoCommands[command];
+      const response = typeof result === "function" ? result() : result;
+
+      output.textContent += `user@unbound-demo:~$ ${command}\n`;
+      output.textContent += response ?? `Command not found: ${command}`;
+      output.textContent += "\n\n";
+
+      input.value = "";
+      terminal.scrollTop = terminal.scrollHeight;
+    });
+  </script>
+</body>
+</html>
